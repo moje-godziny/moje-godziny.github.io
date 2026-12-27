@@ -32,13 +32,15 @@ button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:0 14px;c
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
   // личный код стоит после «#»: эта часть адреса на сайт не отправляется
   function fromUrl() { var m = location.hash.toUpperCase().match(/^#([A-Z0-9]{4,24})$/); return m ? m[1] : ''; }
+  // ?p: руководитель смотрит страницу работника, свой код в этом телефоне не меняем
+  var peek = /[?&]p\b/.test(location.search); try { if (peek) sessionStorage.setItem('chasy_p', '1'); else peek = sessionStorage.getItem('chasy_p') === '1'; } catch (e) { }
   var cur = '';
   function show() {
     var c = fromUrl() || get('chasy_code'); if (c && c === cur) return; cur = c;
     var old = document.querySelector('iframe'); if (old) old.remove();
     $('msg').style.display = '';
     if (!c) { $('msg').textContent = 'Откройте личную ссылку, которую вам прислали.'; return; }
-    set('chasy_code', c);
+    if (!peek) set('chasy_code', c);
     if (location.hash !== '#' + c) history.replaceState(null, '', '#' + c);
     $('msg').textContent = 'Открываю ваши часы…';
     var f = document.createElement('iframe'); f.title = 'Мои часы'; f.allow = 'fullscreen; camera; microphone; clipboard-write';
@@ -49,7 +51,7 @@ button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:0 14px;c
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches), ask = null;
   // iPhone без манифеста запоминает адрес вместе с личным кодом, поэтому там он не нужен
   if (!ios) { var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (!app && cur && !get('chasy_no')) $('bar').className = 'on'; });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (!app && !peek && cur && !get('chasy_no')) $('bar').className = 'on'; });
   window.addEventListener('appinstalled', function () { $('bar').className = ''; });
   $('go').onclick = function () { $('bar').className = ''; if (ask) { ask.prompt(); ask = null; } };
   $('no').onclick = function () { $('bar').className = ''; set('chasy_no', '1'); };
