@@ -23,7 +23,7 @@ button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:0 14px;c
 </head>
 <body>
 <div id="msg">Открываю…</div>
-<div id="bar"><span>Поставить «Мои часы» на экран телефона?</span><button id="go" type="button">Установить</button><button id="no" type="button" aria-label="Закрыть">×</button></div>
+<div id="bar"><span id="txt">Поставить «Мои часы» на экран телефона?</span><button id="go" type="button">Установить</button><button id="no" type="button" aria-label="Закрыть">×</button></div>
 <script>
 (function () {
   var PAGE = 'https://script.google.com/macros/s/AKfycbylnzUvRcBQkFy4OwICETi-xfdbaMFwYe6FHJqZoePT9n6fOB6ZPd2s2yfhDcq5oFwf/exec';
@@ -43,18 +43,24 @@ button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:0 14px;c
     if (!peek) set('chasy_code', c);
     if (location.hash !== '#' + c) history.replaceState(null, '', '#' + c);
     $('msg').textContent = 'Открываю ваши часы…';
-    var f = document.createElement('iframe'); f.title = 'Мои часы'; f.allow = 'fullscreen; camera; microphone; clipboard-write';
+    var f = document.createElement('iframe'); f.title = 'Мои часы'; f.allow = 'camera; microphone; clipboard-write';
     f.style.display = 'none'; f.onload = function () { $('msg').style.display = 'none'; f.style.display = ''; };
     f.src = PAGE + '?k=' + encodeURIComponent(c); document.body.insertBefore(f, $('bar'));
   }
   window.addEventListener('hashchange', show); show();
-  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches), ask = null;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches), ask = null, helpOn = false;
   // iPhone без манифеста запоминает адрес вместе с личным кодом, поэтому там он не нужен
   if (!ios) { var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (!app && !peek && cur && !get('chasy_no')) $('bar').className = 'on'; });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (helpOn) { helpOn = false; $('txt').textContent = 'Поставить «Мои часы» на экран телефона?'; $('go').style.display = ''; } if (!app && !peek && cur && !get('chasy_no')) $('bar').className = 'on'; });
   window.addEventListener('appinstalled', function () { $('bar').className = ''; });
   $('go').onclick = function () { $('bar').className = ''; if (ask) { ask.prompt(); ask = null; } };
-  $('no').onclick = function () { $('bar').className = ''; set('chasy_no', '1'); };
+  // браузер установку не предложил (инкогнито, другой браузер, уже стоит): не молчим, а говорим, что делать
+  setTimeout(function () {
+    if (ask || app || peek || ios || !cur || get('chasy_no') || get('chasy_help') || !(window.matchMedia && matchMedia('(pointer:coarse)').matches)) return;
+    $('txt').textContent = 'Чтобы поставить «Мои часы» на экран телефона, откройте эту ссылку в обычном Chrome, не в инкогнито. Если значок уже есть, открывайте с него.';
+    $('go').style.display = 'none'; helpOn = true; $('bar').className = 'on';
+  }, 9000);
+  $('no').onclick = function () { $('bar').className = ''; set(helpOn ? 'chasy_help' : 'chasy_no', '1'); helpOn = false; };
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () { });
 })();
 </script>
