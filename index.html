@@ -39,10 +39,10 @@ button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:0 14px;c
     var c = fromUrl() || get('chasy_code'); if (c && c === cur) return; cur = c;
     var old = document.querySelector('iframe'); if (old) old.remove();
     $('msg').style.display = '';
-    if (!c) { $('msg').textContent = 'Откройте личную ссылку, которую вам прислали.'; return; }
+    if (!c) { $('msg').textContent = 'Открой личную ссылку, которую тебе прислали.'; return; }
     if (!peek) set('chasy_code', c);
     if (location.hash !== '#' + c) history.replaceState(null, '', '#' + c);
-    $('msg').textContent = 'Открываю ваши часы…';
+    $('msg').textContent = 'Открываю твои часы…';
     var f = document.createElement('iframe'); f.title = 'Мои часы'; f.allow = 'camera; microphone; clipboard-write';
     f.style.display = 'none'; f.onload = function () { $('msg').style.display = 'none'; f.style.display = ''; };
     f.src = PAGE + '?k=' + encodeURIComponent(c); document.body.insertBefore(f, $('bar'));
@@ -57,7 +57,7 @@ button{font:inherit;border:0;border-radius:10px;min-height:44px;padding:0 14px;c
   // браузер установку не предложил (инкогнито, другой браузер, уже стоит): не молчим, а говорим, что делать
   setTimeout(function () {
     if (ask || app || peek || ios || !cur || get('chasy_no') || get('chasy_help') || !(window.matchMedia && matchMedia('(pointer:coarse)').matches)) return;
-    $('txt').textContent = 'Чтобы поставить «Мои часы» на экран телефона, откройте эту ссылку в обычном Chrome, не в инкогнито. Если значок уже есть, открывайте с него.';
+    $('txt').textContent = 'Чтобы поставить «Мои часы» на экран телефона, открой эту ссылку в обычном Chrome, не в инкогнито. Если значок уже есть, открывай с него.';
     $('go').style.display = 'none'; helpOn = true; $('bar').className = 'on';
   }, 9000);
   $('no').onclick = function () { $('bar').className = ''; set(helpOn ? 'chasy_help' : 'chasy_no', '1'); helpOn = false; };
